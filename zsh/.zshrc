@@ -1,3 +1,7 @@
+# Load datetime package to check how long it takes to load dotfiles
+zmodload zsh/datetime
+ZSH_START_TIME=$EPOCHREALTIME
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
@@ -62,6 +66,10 @@ if (( $+commands[zoxide] )) eval "$(zoxide init zsh)"
 # Conditional inits start - package needs to be install
 #------------------------------------------------------
 
+# If podman is installed, ensure XDG_CONFIG_HOME is defaulted here so 
+# Podman Desktop and Podman CLI can communicate together
+if (( $+commands[podman] )) alias podman="XDG_CONFIG_HOME=$HOME/.config podman"
+
 # Run the pokemon-colorscripts package if it exists
 # Note: Keep this at the end of the .zshrc file as it needs to run last after setup
 if command -v pokemon-colorscripts >/dev/null 2>&1; then
@@ -83,3 +91,8 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
   . "$NVM_DIR/nvm.sh"  # This loads nvm
   . "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 fi
+
+# Prints time it takes to load dotfiles
+echo "------------------------------"
+printf "| Zsh loaded in %.2f ms\n" $(( ($EPOCHREALTIME - $ZSH_START_TIME) * 1000 ))
+echo "------------------------------"
